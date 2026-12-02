@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="ckb" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="googlebot" content="noindex, nofollow, noarchive">
+  <meta name="description" content="Amazon City ـ فرۆشگای ئۆنلاین بۆ کڕینی ئاسان و خێرا.">
+  <meta name="theme-color" content="#131921">
+  <title>Amazon City | فرۆشگای ئۆنلاین</title>
+  <link rel="icon" href="./amazon-city.jpeg" type="image/jpeg">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./supabase-config.js" defer></script>
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="topbar">
+      <a class="brand" href="#" aria-label="Amazon City - سەرەتا">
+        <img src="./amazon-city.jpeg" alt="لۆگۆی Amazon City">
+        <span class="brand-copy"><strong>amazon city</strong><small>بازاڕی شارەکەت</small></span>
+      </a>
+      <form class="search" role="search" id="search-form">
+        <label class="sr-only" for="search-input">گەڕان لە بەرهەمەکان</label>
+        <input id="search-input" type="search" placeholder="چی بەدوایدا دەگەڕێیت؟" autocomplete="off">
+        <button type="submit" aria-label="گەڕان">⌕</button>
+      </form>
+      <button class="auth-toggle" id="auth-toggle" type="button">چوونەژوورەوە</button>
+      <button class="admin-toggle" id="admin-toggle" type="button" hidden>بەڕێوەبەر</button>
+      <button class="cart-button" id="open-cart" type="button" aria-label="کردنەوەی سەبەتە">
+        <span class="cart-icon" aria-hidden="true">🛒</span><span class="cart-label">سەبەتە</span>
+        <span class="cart-count" id="cart-count">0</span>
+      </button>
+    </div>
+    <nav class="category-nav" aria-label="پۆلەکان" id="category-nav">
+      <button class="nav-link active" type="button" data-category="هەموو">هەموو بەرهەمەکان</button>
+      <button class="nav-link" type="button" data-category="ئەلیکترۆنیات">ئەلیکترۆنیات</button>
+      <button class="nav-link" type="button" data-category="ماڵ و ژیان">ماڵ و ژیان</button>
+      <button class="nav-link" type="button" data-category="مۆد و جوانکاری">مۆد و جوانکاری</button>
+      <button class="nav-link" type="button" data-category="کەلوپەلی ڕۆژانە">کەلوپەلی ڕۆژانە</button>
+    </nav>
+  </header>
+
+  <main id="customer-main">
+    <div class="setup-notice" id="backend-notice" role="status" hidden>
+      وێبسایتەکە لە مۆدی پێشبینیدایە؛ بۆ هەژماری ئۆنلاین و هاوبەشکردنی کاڵاکان Supabase ڕێکبخە.
+    </div>
+    <section class="hero">
+      <div class="hero-copy">
+        <span class="eyebrow">بەخێربێیت بۆ بازاڕی شارەکەت</span>
+        <h1>هەموو ئەوەی دەتەوێت،<br><span>لە یەک شوێن</span></h1>
+        <p>بەرهەمەکان ببینە، بە ئاسانی زیاد بکە بۆ سەبەتە و کڕینێکی خۆش بە ئەزموون بکە.</p>
+        <a class="hero-cta" href="#products">بینینی بەرهەمەکان <span aria-hidden="true">←</span></a>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="hero-sun"></div><div class="hero-box">📦</div><div class="hero-bag">🛍️</div>
+        <span class="spark spark-one">✦</span><span class="spark spark-two">✦</span>
+        <span class="hero-note">کڕینێکی ئاسان<br><b>هەموو ڕۆژێک</b></span>
+      </div>
+    </section>
+
+    <section class="benefits" aria-label="خزمەتگوزارییەکان">
+      <div><span class="benefit-icon">🚚</span><span><b>گەیاندنی خێرا</b><small>بۆ ناونیشانی تۆ</small></span></div>
+      <div><span class="benefit-icon">🔒</span><span><b>کڕینی دڵنیاتر</b><small>ئەزموونێکی ئاسان</small></span></div>
+      <div><span class="benefit-icon">💬</span><span><b>یارمەتی و پشتیوانی</b><small>لەگەڵتین لە هەنگاوەکاندا</small></span></div>
+    </section>
+
+    <section class="products-section" id="products">
+      <div class="section-heading">
+        <div><span class="eyebrow">هەڵبژاردەی ئێمە</span><h2 id="products-title">بەرهەمەکان</h2></div>
+        <span class="results-count" id="results-count"></span>
+      </div>
+      <div class="product-grid" id="product-grid" aria-live="polite"></div>
+      <div class="empty-state" id="empty-state" hidden>
+        <span aria-hidden="true">🔎</span>
+        <h3>هیچ بەرهەمێک نەدۆزرایەوە</h3>
+        <p>وشەیەکی تر تاقی بکەرەوە یان پۆلێکی تر هەڵبژێرە.</p>
+        <button class="text-button" type="button" id="clear-filters">گەڕانەوە بۆ هەموو بەرهەمەکان</button>
+      </div>
+    </section>
+  </main>
+
+  <main class="admin-panel" id="admin-panel" hidden>
+    <div class="admin-heading">
+      <span class="eyebrow">تەنها بۆ بەڕێوەبەر</span>
+      <h1>بەڕێوەبردنی فرۆشگا</h1>
+      <p>کاڵا زیاد بکە یان لە لیستی بەرهەمەکان بسڕەوە.</p>
+      <p class="admin-security-note" role="note">تەنها هەژماری بەڕێوەبەری پشتڕاستکراو مافی بەڕێوەبردنی کاڵاکانی هەیە.</p>
+    </div>
+    <section class="admin-workspace">
+      <div class="admin-form-card">
+        <div class="admin-subheading"><div><h2>زیادکردنی کاڵای نوێ</h2><p>زانیارییەکانی کاڵا پڕ بکەرەوە.</p></div></div>
+        <form class="product-form" id="product-form">
+          <label>ناوی کاڵا<input name="name" type="text" maxlength="70" required placeholder="بۆ نموونە: گوێگرەوەی بێتەلەسلی"></label>
+          <label>پۆل<select name="category" required>
+            <option value="ئەلیکترۆنیات">ئەلیکترۆنیات</option>
+            <option value="ماڵ و ژیان">ماڵ و ژیان</option>
+            <option value="مۆد و جوانکاری">مۆد و جوانکاری</option>
+            <option value="کەلوپەلی ڕۆژانە">کەلوپەلی ڕۆژانە</option>
+          </select></label>
+          <label>نرخ بە دینار<input name="price" type="number" min="1" step="1" required placeholder="25000"></label>
+          <label>نیشانەی کاڵا (ئیمۆجی)<input name="emoji" type="text" maxlength="6" required value="📦" aria-label="نیشانەی کاڵا"></label>
+          <button class="admin-primary-button" type="submit">+ زیادکردنی کاڵا</button>
+        </form>
+      </div>
+      <div class="admin-products-card">
+        <div class="admin-subheading">
+          <div><h2>کاڵاکان</h2><p id="admin-product-count"></p></div>
+          <button class="admin-logout" id="admin-logout" type="button">چوونەدەرەوە</button>
+        </div>
+        <div class="admin-product-list" id="admin-product-list" aria-live="polite"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <a class="footer-brand" href="#"><img src="./amazon-city.jpeg" alt="" aria-hidden="true"><span>amazon city</span></a>
+    <p>بازاڕی شارەکەت — کڕینێکی ئاسان و خۆش.</p>
+    <small>© <span id="current-year"></span> Amazon City. هەموو مافەکان پارێزراون.</small>
+  </footer>
+
+  <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+  <aside class="cart-drawer" id="cart-drawer" aria-labelledby="cart-title" aria-modal="true" role="dialog" aria-hidden="true">
+    <div class="drawer-header">
+      <h2 id="cart-title">سەبەتەی کڕین <span id="drawer-item-count">(0)</span></h2>
+      <button class="icon-button" id="close-cart" type="button" aria-label="داخستن">×</button>
+    </div>
+    <div class="cart-items" id="cart-items"></div>
+    <div class="cart-empty" id="cart-empty"><span aria-hidden="true">🛒</span><p>سەبەتەکەت هێشتا بەتاڵە.</p><button class="text-button" id="continue-shopping" type="button">بەردەوام بە لە کڕین</button></div>
+    <div class="cart-summary" id="cart-summary" hidden>
+      <div><span>کۆی گشتی</span><strong id="cart-total"></strong></div>
+      <p>بۆ تەواوکردنی داواکاری، تکایە پەیوەندی بە فرۆشگا بکە.</p>
+    </div>
+  </aside>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="auth-backdrop" id="auth-backdrop" hidden>
+    <section class="auth-dialog" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+      <div class="auth-dialog-heading">
+        <div><span class="eyebrow">Amazon City</span><h2 id="auth-title">چوونەژوورەوە</h2></div>
+        <button class="icon-button" id="auth-close" type="button" aria-label="داخستن">×</button>
+      </div>
+      <div class="auth-modes" id="auth-modes">
+        <button type="button" data-auth-mode="signin" class="selected">چوونەژوورەوە</button>
+        <button type="button" data-auth-mode="signup">درووستکردنی هەژمار</button>
+        <button type="button" data-auth-mode="reset">بیرچوونی پاسوۆرد</button>
+      </div>
+      <p class="auth-message" id="auth-message" role="status" aria-live="polite"></p>
+      <form id="auth-form">
+        <label class="auth-field" id="identity-field" for="auth-identity">
+          ئیمەیڵ یان ژمارەی مۆبایل
+          <input id="auth-identity" type="text" autocomplete="username" required placeholder="email@example.com یان +964...">
+        </label>
+        <label class="auth-field" id="password-field" for="auth-password">
+          پاسوۆرد
+          <input id="auth-password" type="password" minlength="8" autocomplete="current-password">
+        </label>
+        <button class="admin-primary-button auth-submit" id="auth-submit" type="submit">چوونەژوورەوە</button>
+      </form>
+      <form id="auth-code-form" hidden>
+        <p id="auth-code-help"></p>
+        <label class="auth-field" for="auth-code">کۆدی پشتڕاستکردنەوە
+          <input id="auth-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" required>
+        </label>
+        <label class="auth-field" id="new-password-field" for="auth-new-password" hidden>پاسوۆردی نوێ
+          <input id="auth-new-password" type="password" minlength="8" autocomplete="new-password">
+        </label>
+        <button class="admin-primary-button auth-submit" id="auth-code-submit" type="submit">پشتڕاستکردنەوە</button>
+      </form>
+    </section>
+  </div>
+</body>
+</html>
