@@ -256,6 +256,9 @@ function showAuthDialog(open) {
   document.body.style.overflow = open ? "hidden" : "";
   if (open) {
     setAuthMode("signin");
+    if (window.location.hash === "#manage") {
+      document.querySelector("#auth-identity").value = "rebar01muhammad@gmail.com";
+    }
     document.querySelector("#auth-identity").focus();
   }
 }
