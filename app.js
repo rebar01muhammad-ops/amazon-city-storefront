@@ -33,6 +33,7 @@ let activeCategory = "هەموو";
 let authMode = "signin";
 let pendingIdentity = null;
 let toastTimeout;
+let searchTimeout;
 const cart = new Map();
 const productGrid = document.querySelector("#product-grid");
 const emptyState = document.querySelector("#empty-state");
@@ -385,15 +386,18 @@ async function initializeBackend() {
   supabaseClient.auth.onAuthStateChange((_event, session) => {
     window.setTimeout(() => { void updateAuthState(session); }, 0);
   });
-  try {
-    const { data, error } = await supabaseClient.auth.getSession();
-    if (error) throw error;
-    await updateAuthState(data.session);
-  } catch (error) {
-    console.error("Could not restore the authentication session.", error);
-    showToast("هەژمارەکەت نەخوێندرایەوە؛ تکایە دووبارە بچۆ ژوورەوە.");
-  }
-  await loadProducts();
+  const restoreSession = (async () => {
+    try {
+      const { data, error } = await supabaseClient.auth.getSession();
+      if (error) throw error;
+      await updateAuthState(data.session);
+    } catch (error) {
+      console.error("Could not restore the authentication session.", error);
+      showToast("هەژمارەکەت نەخوێندرایەوە؛ تکایە دووبارە بچۆ ژوورەوە.");
+    }
+  })();
+
+  await Promise.all([restoreSession, loadProducts()]);
 }
 
 function setCartOpen(isOpen) {
@@ -410,7 +414,10 @@ document.querySelector("#search-form").addEventListener("submit", (event) => {
   renderProducts();
   document.querySelector("#products").scrollIntoView({ behavior: "smooth" });
 });
-searchInput.addEventListener("input", renderProducts);
+searchInput.addEventListener("input", () => {
+  window.clearTimeout(searchTimeout);
+  searchTimeout = window.setTimeout(renderProducts, 120);
+});
 
 document.querySelector("#category-nav").addEventListener("click", (event) => {
   const button = event.target.closest("[data-category]");
