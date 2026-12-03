@@ -167,8 +167,6 @@ async function updateAuthState(session) {
   currentUser = nextUser;
   if (!sameUser) currentAdminId = null;
 
-  const signedIn = Boolean(currentUser);
-  document.querySelector("#auth-toggle").textContent = signedIn ? "چوونەدەرەوە" : "چوونەژوورەوە";
   const adminToggle = document.querySelector("#admin-toggle");
   if (!sameUser) adminToggle.hidden = true;
   if (!isAdmin(currentUser) && !document.querySelector("#admin-panel").hidden) setAdminView(false);
@@ -191,6 +189,7 @@ async function updateAuthState(session) {
 
   adminToggle.hidden = !isAdmin(currentUser);
   if (!isAdmin(currentUser) && !document.querySelector("#admin-panel").hidden) setAdminView(false);
+  if (window.location.hash === "#manage" && isAdmin(currentUser)) setAdminView(true);
 }
 
 function setAdminView(isOpen) {
@@ -478,22 +477,6 @@ document.querySelector("#clear-filters").addEventListener("click", () => {
   renderProducts();
 });
 
-document.querySelector("#auth-toggle").addEventListener("click", async () => {
-  if (!currentUser) {
-    showAuthDialog(true);
-    return;
-  }
-  if (!supabaseClient) return;
-  try {
-    const { error } = await supabaseClient.auth.signOut();
-    if (error) throw error;
-    await updateAuthState(null);
-    showToast("چوونەدەرەوە سەرکەوتوو بوو.");
-  } catch (error) {
-    console.error("Sign out failed.", error);
-    showToast("چوونەدەرەوە سەرکەوتوو نەبوو.");
-  }
-});
 document.querySelector("#admin-toggle").addEventListener("click", () => {
   setAdminView(document.querySelector("#admin-panel").hidden);
 });
@@ -587,7 +570,29 @@ document.addEventListener("keydown", (event) => {
     setCartOpen(false);
     showAuthDialog(false);
   }
+  if (event.altKey && event.shiftKey && event.key.toLocaleLowerCase() === "a") {
+    event.preventDefault();
+    if (currentUser) {
+      if (isAdmin(currentUser)) setAdminView(document.querySelector("#admin-panel").hidden);
+      else showToast("دەستڕاگەیشتنت بەشی بەڕێوەبەر نییە.");
+    } else {
+      showAuthDialog(true);
+    }
+  }
 });
 
 document.querySelector("#current-year").textContent = String(new Date().getFullYear());
 initializeBackend();
+
+function openPrivateAdminLogin() {
+  if (window.location.hash === "#manage") {
+    if (currentUser && isAdmin(currentUser)) {
+      setAdminView(true);
+    } else if (!currentUser) {
+      showAuthDialog(true);
+    }
+  }
+}
+
+window.addEventListener("hashchange", openPrivateAdminLogin);
+window.setTimeout(openPrivateAdminLogin, 100);
