@@ -130,6 +130,7 @@ main { max-width: 1240px; padding: 28px; margin: auto; }
 .auth-message { min-height: 20px; margin: 10px 0; color: #7a5b27; font-size: 11px; line-height: 1.7; }.auth-message.error { color: #a34236; }.auth-message.success { color: #28714b; }
 #auth-form, #auth-code-form { display: grid; gap: 13px; }.auth-submit { width: 100%; margin-top: 3px; }
 #auth-code-help { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.8; }
+#auth-resend { width: fit-content; justify-self: center; }
 
 @media (max-width: 850px) {
   .topbar { gap: 12px; padding: 11px 18px; }.brand { flex-basis: auto; }.brand-copy { display: none; }

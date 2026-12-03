@@ -232,6 +232,7 @@ function setAuthMode(mode) {
   authForm.hidden = isCodeStep;
   codeForm.hidden = !isCodeStep;
   document.querySelector("#auth-modes").hidden = isCodeStep;
+  document.querySelector("#auth-resend").hidden = !isCodeStep;
   document.querySelector("#identity-field").hidden = isCodeStep;
   document.querySelector("#password-field").hidden = mode === "reset" || isCodeStep;
   document.querySelector("#auth-password").required = mode !== "reset" && !isCodeStep;
@@ -501,6 +502,24 @@ document.querySelectorAll("[data-auth-mode]").forEach((button) => {
 });
 document.querySelector("#auth-form").addEventListener("submit", handleAuthSubmit);
 document.querySelector("#auth-code-form").addEventListener("submit", handleCodeSubmit);
+document.querySelector("#auth-resend").addEventListener("click", async () => {
+  if (!ensureBackend() || !pendingIdentity) return;
+  if (pendingIdentity.type !== "email" || authMode !== "verify-signup") {
+    setAuthMessage("تکایە داواکردنی نوێ لە هەنگاوی پێشوودا بنێرە.", "error");
+    return;
+  }
+  try {
+    const { error } = await supabaseClient.auth.resend({
+      type: "signup",
+      email: pendingIdentity.value
+    });
+    if (error) throw error;
+    setAuthMessage("کۆدی نوێ نێردرا؛ بەشی Spam یان Junk ئیمەیڵەکەت بپشکنە.", "success");
+  } catch (error) {
+    console.error("Could not resend verification code.", error);
+    setAuthMessage(error.message || "دووبارە ناردنی کۆد سەرکەوتوو نەبوو.", "error");
+  }
+});
 document.querySelector("#auth-close").addEventListener("click", () => showAuthDialog(false));
 document.querySelector("#auth-backdrop").addEventListener("click", (event) => {
   if (event.target.id === "auth-backdrop") showAuthDialog(false);
