@@ -134,5 +134,40 @@
     </div>
   </aside>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="auth-backdrop" id="auth-backdrop" hidden>
+    <section class="auth-dialog" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+      <div class="auth-dialog-heading">
+        <div><span class="eyebrow">Amazon City</span><h2 id="auth-title">چوونەژوورەوەی بەڕێوەبەر</h2></div>
+        <button class="icon-button" id="auth-close" type="button" aria-label="داخستن">×</button>
+      </div>
+      <div class="auth-modes" id="auth-modes">
+        <button type="button" data-auth-mode="signin" class="selected">چوونەژوورەوە</button>
+        <button type="button" data-auth-mode="reset">بیرچوونی پاسوۆرد</button>
+      </div>
+      <p class="auth-message" id="auth-message" role="status" aria-live="polite"></p>
+      <form id="auth-form">
+        <label class="auth-field" id="identity-field" for="auth-identity">
+          ئیمەیڵ یان ژمارەی مۆبایل
+          <input id="auth-identity" type="text" autocomplete="username" required placeholder="email@example.com یان +964...">
+        </label>
+        <label class="auth-field" id="password-field" for="auth-password">
+          پاسوۆرد
+          <input id="auth-password" type="password" minlength="8" autocomplete="current-password">
+        </label>
+        <button class="admin-primary-button auth-submit" id="auth-submit" type="submit">چوونەژوورەوە</button>
+      </form>
+      <form id="auth-code-form" hidden>
+        <p id="auth-code-help"></p>
+        <label class="auth-field" for="auth-code">کۆدی پشتڕاستکردنەوە
+          <input id="auth-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" required>
+        </label>
+        <label class="auth-field" id="new-password-field" for="auth-new-password" hidden>پاسوۆردی نوێ
+          <input id="auth-new-password" type="password" minlength="8" autocomplete="new-password">
+        </label>
+        <button class="admin-primary-button auth-submit" id="auth-code-submit" type="submit">پشتڕاستکردنەوە</button>
+        <button class="text-button" id="auth-resend" type="button" hidden>دووبارە ناردنی کۆد</button>
+      </form>
+    </section>
+  </div>
 </body>
 </html>

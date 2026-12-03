@@ -187,6 +187,7 @@ async function updateAuthState(session) {
   }
 
   if (!isAdmin(currentUser) && !document.querySelector("#admin-panel").hidden) setAdminView(false);
+  if (isAdmin(currentUser) && window.location.hash === "#manage") setAdminView(true);
 }
 
 function setAdminView(isOpen) {
@@ -538,5 +539,24 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
+document.querySelectorAll("[data-auth-mode]").forEach((button) => {
+  button.addEventListener("click", () => setAuthMode(button.dataset.authMode));
+});
+document.querySelector("#auth-form").addEventListener("submit", handleAuthSubmit);
+document.querySelector("#auth-code-form").addEventListener("submit", handleCodeSubmit);
+document.querySelector("#auth-close").addEventListener("click", () => showAuthDialog(false));
+document.querySelector("#auth-backdrop").addEventListener("click", (event) => {
+  if (event.target.id === "auth-backdrop") showAuthDialog(false);
+});
+
+function openPrivateAdminLogin() {
+  if (window.location.hash !== "#manage") return;
+  if (isAdmin(currentUser)) setAdminView(true);
+  else if (!currentUser) showAuthDialog(true);
+}
+
+window.addEventListener("hashchange", openPrivateAdminLogin);
+
 document.querySelector("#current-year").textContent = String(new Date().getFullYear());
 initializeBackend();
+window.setTimeout(openPrivateAdminLogin, 100);
