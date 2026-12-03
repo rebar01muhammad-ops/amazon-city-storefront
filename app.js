@@ -65,6 +65,7 @@ function showToast(message) {
 
 function setAuthMessage(message, type) {
   const element = document.querySelector("#auth-message");
+  if (!element) return;
   element.textContent = message;
   element.className = `auth-message${type ? ` ${type}` : ""}`;
 }
@@ -167,8 +168,6 @@ async function updateAuthState(session) {
   currentUser = nextUser;
   if (!sameUser) currentAdminId = null;
 
-  const adminToggle = document.querySelector("#admin-toggle");
-  if (!sameUser) adminToggle.hidden = true;
   if (!isAdmin(currentUser) && !document.querySelector("#admin-panel").hidden) setAdminView(false);
 
   if (currentUser && supabaseClient) {
@@ -187,9 +186,7 @@ async function updateAuthState(session) {
     }
   }
 
-  adminToggle.hidden = !isAdmin(currentUser);
   if (!isAdmin(currentUser) && !document.querySelector("#admin-panel").hidden) setAdminView(false);
-  if (window.location.hash === "#manage" && isAdmin(currentUser)) setAdminView(true);
 }
 
 function setAdminView(isOpen) {
@@ -203,7 +200,6 @@ function setAdminView(isOpen) {
   document.querySelector("#search-form").hidden = isOpen;
   document.querySelector("#category-nav").hidden = isOpen;
   document.querySelector("#open-cart").hidden = isOpen;
-  document.querySelector("#admin-toggle").textContent = isOpen ? "گەڕانەوە بۆ فرۆشگا" : "بەڕێوەبەر";
   if (isOpen) renderAdminProducts();
 }
 
@@ -477,36 +473,6 @@ document.querySelector("#clear-filters").addEventListener("click", () => {
   renderProducts();
 });
 
-document.querySelector("#admin-toggle").addEventListener("click", () => {
-  setAdminView(document.querySelector("#admin-panel").hidden);
-});
-document.querySelectorAll("[data-auth-mode]").forEach((button) => {
-  button.addEventListener("click", () => setAuthMode(button.dataset.authMode));
-});
-document.querySelector("#auth-form").addEventListener("submit", handleAuthSubmit);
-document.querySelector("#auth-code-form").addEventListener("submit", handleCodeSubmit);
-document.querySelector("#auth-resend").addEventListener("click", async () => {
-  if (!ensureBackend() || !pendingIdentity) return;
-  if (pendingIdentity.type !== "email" || authMode !== "verify-signup") {
-    setAuthMessage("تکایە داواکردنی نوێ لە هەنگاوی پێشوودا بنێرە.", "error");
-    return;
-  }
-  try {
-    const { error } = await supabaseClient.auth.resend({
-      type: "signup",
-      email: pendingIdentity.value
-    });
-    if (error) throw error;
-    setAuthMessage("کۆدی نوێ نێردرا؛ بەشی Spam یان Junk ئیمەیڵەکەت بپشکنە.", "success");
-  } catch (error) {
-    console.error("Could not resend verification code.", error);
-    setAuthMessage(error.message || "دووبارە ناردنی کۆد سەرکەوتوو نەبوو.", "error");
-  }
-});
-document.querySelector("#auth-close").addEventListener("click", () => showAuthDialog(false));
-document.querySelector("#auth-backdrop").addEventListener("click", (event) => {
-  if (event.target.id === "auth-backdrop") showAuthDialog(false);
-});
 document.querySelector("#admin-logout").addEventListener("click", async () => {
   if (!supabaseClient) return;
   try {
@@ -570,29 +536,7 @@ document.addEventListener("keydown", (event) => {
     setCartOpen(false);
     showAuthDialog(false);
   }
-  if (event.altKey && event.shiftKey && event.key.toLocaleLowerCase() === "a") {
-    event.preventDefault();
-    if (currentUser) {
-      if (isAdmin(currentUser)) setAdminView(document.querySelector("#admin-panel").hidden);
-      else showToast("دەستڕاگەیشتنت بەشی بەڕێوەبەر نییە.");
-    } else {
-      showAuthDialog(true);
-    }
-  }
 });
 
 document.querySelector("#current-year").textContent = String(new Date().getFullYear());
 initializeBackend();
-
-function openPrivateAdminLogin() {
-  if (window.location.hash === "#manage") {
-    if (currentUser && isAdmin(currentUser)) {
-      setAdminView(true);
-    } else if (!currentUser) {
-      showAuthDialog(true);
-    }
-  }
-}
-
-window.addEventListener("hashchange", openPrivateAdminLogin);
-window.setTimeout(openPrivateAdminLogin, 100);
