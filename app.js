@@ -237,6 +237,8 @@ function setAuthMode(mode) {
   document.querySelector("#auth-password").required = mode !== "reset" && !isCodeStep;
   document.querySelector("#new-password-field").hidden = mode !== "reset-code";
   document.querySelector("#auth-new-password").required = mode === "reset-code";
+  document.querySelector("#auth-password").autocomplete =
+    mode === "signup" ? "new-password" : mode === "reset" ? "off" : "current-password";
   document.querySelector("#auth-title").textContent = mode === "signup" || mode === "verify-signup"
     ? "درووستکردنی هەژمار"
     : isReset ? "گۆڕینی پاسوۆرد" : "چوونەژوورەوە";
@@ -296,7 +298,10 @@ async function handleAuthSubmit(event) {
     if (authMode === "signup") {
       const { error } = await supabaseClient.auth.signUp({
         ...credentials,
-        password: document.querySelector("#auth-password").value
+        password: document.querySelector("#auth-password").value,
+        options: identity.type === "email"
+          ? { emailRedirectTo: `${window.location.origin}${window.location.pathname}` }
+          : undefined
       });
       if (error) throw error;
       pendingIdentity = identity;
@@ -324,7 +329,17 @@ async function handleAuthSubmit(event) {
     }
   } catch (error) {
     console.error("Authentication request failed.", error);
-    setAuthMessage(error.message || "داواکارییەکە سەرکەوتوو نەبوو.", "error");
+    let message = error.message || "داواکارییەکە سەرکەوتوو نەبوو.";
+    if (/email rate limit|rate limit/i.test(message)) {
+      message = "ژمارەی داواکارییەکان زۆرە؛ دوای چەند دەقیقەیەک دووبارە هەوڵ بدەرەوە.";
+    } else if (/email.*not.*confirm|email.*disabled|signup.*disabled/i.test(message)) {
+      message = "خزمەتگوزاری ئیمەیڵ/تۆمارکردن لە Supabase ناچالاکە یاخود ڕێکخراوەکانی ئیمەیڵ تەواو نین.";
+    } else if (/user already registered|already.*registered/i.test(message)) {
+      message = "ئەم ئیمەیڵە پێشتر تۆمار کراوە. بچۆ ژوورەوە یان «بیرچوونی پاسوۆرد» بکە.";
+    } else if (/invalid login credentials/i.test(message)) {
+      message = "ئیمەیڵ یان پاسوۆرد هەڵەیە.";
+    }
+    setAuthMessage(message, "error");
   }
 }
 
